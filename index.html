@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Signature Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Email clients require inline styles for the actual signature, 
+           so these styles are only for the preview page's UI. */
+        body { background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 py-8">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg max-w-6xl w-full">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2">Email Signature Generator</h2>
+
+ <!-- INSTRUCTIONS -->
+        <div class="mb-6 p-5 bg-blue-50 text-blue-900 rounded-lg border border-blue-200 text-sm shadow-sm">
+            <h3 class="font-bold text-base mb-2 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                How to set this up in Gmail
+            </h3>
+            <ol class="list-decimal ml-5 space-y-2">
+                <li><strong>Customize:</strong> Fill in your details in the form below.</li>
+                <li><strong>Open Gmail Settings:</strong> In Gmail, click the Gear icon (top right) &rarr; <strong>See all settings</strong>.</li>
+                <li><strong>Create Main Signature:</strong> Scroll down to the <strong>Signature</strong> section. Click <strong>+ Create new</strong> and name it "Email Main". Click the <strong>Copy Main Signature</strong> button below, and paste it into the empty text box in Gmail.</li>
+                <li><strong>Create Reply Signature:</strong> Click <strong>+ Create new</strong> again and name it "Reply". Click the <strong>Copy Reply Signature</strong> button below, and paste it into the new text box.</li>
+                <li><strong>Assign Defaults:</strong> Just below the signature boxes, look for <strong>Signature defaults</strong>. Set <em>"For new emails use"</em> to "Email Main", and set <em>"On reply/forward use"</em> to "Reply".</li>
+                <li><strong>Save:</strong> Scroll to the very bottom of the Gmail settings page and click <strong>Save Changes</strong>.</li>
+            </ol>
+        </div>
+
+
+        <!-- FORM + SIGNATURES: side-by-side on large screens -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-10 items-start">
+        <!-- INPUT FORM -->
+        <div class="p-6 bg-gray-50 rounded-lg border border-gray-200 xl:sticky xl:top-4">
+            <h3 class="text-lg font-medium text-gray-800 mb-4">1. Enter Your Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="input-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="John Smith" oninput="updateSignatures()">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role / Job Title</label>
+                    <input type="text" id="input-role" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="Head of Special Projects" oninput="updateSignatures()">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" id="input-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="john.smith@example.com" oninput="updateSignatures()">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <input type="tel" id="input-phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="+123 456 7890" oninput="updateSignatures()">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                    <input type="text" id="input-company" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="Example Company" oninput="updateSignatures()">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Company URL</label>
+                    <input type="url" id="input-company-url" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223]" placeholder="https://www.example.com" oninput="updateSignatures()">
+                </div>
+                <div class="md:col-span-2 mt-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Logo URL</label>
+                    <input type="url" id="input-logo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#F4B223] bg-white" placeholder="https://example.com/your-logo.png" oninput="updateSignatures(); validateLogoUrlOnInput()" onblur="validateLogoUrlOnBlur()">
+                    <p id="logo-validation-msg" class="mt-1 text-sm hidden"></p>
+                </div>
+                <div class="md:col-span-2 flex items-center gap-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-0">Line color</label>
+                    <input type="color" id="input-line-color" value="#ffbe3a" class="h-10 w-14 cursor-pointer rounded border border-gray-300 bg-white p-1" oninput="updateSignatures()" title="Color of the divider lines in the signature">
+                </div>
+            </div>
+        </div>
+
+        <!-- SIGNATURE SECTION (right column on xl) -->
+        <div class="min-w-0">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">2. Copy Your Signatures</h3>
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Main Signature Preview</h2>
+        
+        <!-- SIGNATURE CONTAINER (This is what gets copied) -->
+        <div class="bg-white p-6 border border-gray-100 rounded-lg shadow-inner mb-4 overflow-x-auto" id="signature-container">
+            <!-- START OF EMAIL SIGNATURE -->
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333333;">
+              <tr>
+                <!-- Logo Section -->
+                <td id="main-line-cell" valign="middle" style="padding-right: 20px; border-right: 2px solid #ffbe3a;">
+                  <img id="main-logo" src="https://images.seeklogo.com/logo-png/44/1/web-icon-logo-png_seeklogo-446770.png" alt="Logo" width="65" style="display: block; border: none;">
+                </td>
+                
+                <!-- Text Details Section -->
+                <td valign="middle" style="padding-left: 20px;">
+                  <div id="main-name" style="font-size: 13px; font-weight: bold; color: #000000; margin-bottom: 1px;">
+                    John Smith
+                  </div>
+                  <div style="font-size: 13px; color: #333333; margin-bottom: 1px;">
+                    <span id="main-role">Head of Special Projects</span>&nbsp;|&nbsp;<span id="main-company">Example Company</span>
+                  </div>
+                  <div style="font-size: 13px; line-height: 1.6;">
+                    <a id="main-phone-link" href="tel:+1234567890" style="color: #333333; text-decoration: none;"><span id="main-phone">+123 456 7890</span></a>&nbsp;|&nbsp;<a id="main-email-link" href="mailto:john.smith@example.com" style="color: #333333; text-decoration: none;"><span id="main-email">john.smith@example.com</span></a>&nbsp;|&nbsp;<a id="main-company-url-link" href="https://www.example.com" style="color: #333333; text-decoration: none;"><span id="main-company-url-text">www.example.com</span></a>
+                  </div>
+                </td>
+              </tr>
+            </table>
+            <!-- END OF EMAIL SIGNATURE -->
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
+            <button onclick="copySignature('signature-container')" class="bg-[#F4B223] hover:bg-[#dca020] text-black font-semibold py-2 px-6 rounded shadow transition duration-200 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copy Main Signature
+            </button>
+            <p class="text-sm text-gray-500">For new emails.</p>
+        </div>
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Reply Signature Preview (Short)</h2>
+        
+        <!-- REPLY SIGNATURE CONTAINER -->
+        <div class="bg-white p-6 border border-gray-100 rounded-lg shadow-inner mb-4 overflow-x-auto" id="reply-signature-container">
+            <!-- START OF REPLY SIGNATURE -->
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #333333; width: 100%; max-width: 600px;">
+              <tr>
+                <td id="reply-line-cell" style="border-top: 2px solid #ffbe3a; padding-top: 2px;">
+                  <strong id="reply-name" style="color: #000000;">John Smith</strong>&nbsp;|&nbsp;<span id="reply-role">Head of Special Projects</span>&nbsp;|&nbsp;<a id="reply-email-link" href="mailto:john.smith@example.com" style="color: #333333; text-decoration: none;"><span id="reply-email">john.smith@example.com</span></a>&nbsp;|&nbsp;<a id="reply-phone-link" href="tel:+1234567890" style="color: #333333; text-decoration: none;"><span id="reply-phone">+123 456 7890</span></a>
+                </td>
+              </tr>
+            </table>
+            <!-- END OF REPLY SIGNATURE -->
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <button onclick="copySignature('reply-signature-container')" class="bg-[#F4B223] hover:bg-[#dca020] text-black font-semibold py-2 px-6 rounded shadow transition duration-200 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copy Reply Signature
+            </button>
+            <p class="text-sm text-gray-500">For replies and forwards.</p>
+        </div>
+
+        </div>
+        </div>
+
+        <!-- Custom Message Box for Feedback -->
+        <div id="message-box" class="hidden mt-6 p-3 rounded text-sm text-center font-medium transition-all duration-300"></div>
+
+    </div>
+
+    <script>
+        function updateSignatures() {
+            // Get values from inputs or fall back to defaults
+            const name = document.getElementById('input-name').value || 'John Smith';
+            const role = document.getElementById('input-role').value || 'Head of Special Projects';
+            const company = document.getElementById('input-company').value || 'Example Company';
+            let companyUrl = document.getElementById('input-company-url').value.trim() || 'https://www.example.com';
+            if (companyUrl && !/^https?:\/\//i.test(companyUrl)) {
+                companyUrl = 'https://' + companyUrl;
+            }
+            const companyUrlDisplay = companyUrl ? companyUrl.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') || 'www.example.com' : 'www.example.com';
+            const email = document.getElementById('input-email').value || 'john.smith@example.com';
+            const phone = document.getElementById('input-phone').value || '+123 456 7890';
+            const logoSrc = document.getElementById('input-logo').value;
+            const lineColor = document.getElementById('input-line-color').value || '#ffbe3a';
+
+            // Apply line color to both signatures
+            document.getElementById('main-line-cell').style.borderRightColor = lineColor;
+            document.getElementById('reply-line-cell').style.borderTopColor = lineColor;
+
+            // Clean phone number for the tel: link
+            const phoneLink = 'tel:' + phone.replace(/[^0-9+]/g, '');
+
+            // Update Main Signature Logo (default width for custom URLs)
+            const mainLogo = document.getElementById('main-logo');
+            mainLogo.src = logoSrc;
+            mainLogo.width = "65";
+
+            // Update Main Signature Text
+            document.getElementById('main-name').textContent = name;
+            document.getElementById('main-role').textContent = role;
+            document.getElementById('main-company').textContent = company;
+            document.getElementById('main-email').textContent = email;
+            document.getElementById('main-email-link').href = 'mailto:' + email;
+            document.getElementById('main-phone').textContent = phone;
+            document.getElementById('main-phone-link').href = phoneLink;
+            document.getElementById('main-company-url-link').href = companyUrl;
+            document.getElementById('main-company-url-text').textContent = companyUrlDisplay;
+
+            // Update Reply Signature Text
+            document.getElementById('reply-name').textContent = name;
+            document.getElementById('reply-role').textContent = role;
+            document.getElementById('reply-company').textContent = company;
+            document.getElementById('reply-company-url-link').href = companyUrl;
+            document.getElementById('reply-company-url-text').textContent = companyUrlDisplay;
+            document.getElementById('reply-email').textContent = email;
+            document.getElementById('reply-email-link').href = 'mailto:' + email;
+            document.getElementById('reply-phone').textContent = phone;
+            document.getElementById('reply-phone-link').href = phoneLink;
+        }
+
+        function copySignature(containerId) {
+            const signatureContainer = document.getElementById(containerId);
+            const messageBox = document.getElementById('message-box');
+            
+            // Create a range and select the contents of the signature container
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(signatureContainer);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            try {
+                // Execute copy command using execCommand for better compatibility with rich text
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showMessage('✅ Signature successfully copied to clipboard! You can now paste it into Gmail.', 'success');
+                } else {
+                    showMessage('❌ Failed to copy automatically. Please select the text manually and copy.', 'error');
+                }
+            } catch (err) {
+                showMessage('❌ Failed to copy automatically. Please select the text manually and copy.', 'error');
+            }
+            
+            // Deselect text after copying
+            selection.removeAllRanges();
+        }
+
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = text;
+            
+            if (type === 'success') {
+                messageBox.className = 'mt-6 p-4 rounded text-sm text-center font-medium bg-green-50 text-green-700 border border-green-200 block';
+            } else {
+                messageBox.className = 'mt-6 p-4 rounded text-sm text-center font-medium bg-red-50 text-red-700 border border-red-200 block';
+            }
+            
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+                messageBox.classList.remove('block');
+            }, 5000);
+        }
+
+        /** Returns a Promise that resolves to true if the URL is accessible and is an image, false otherwise. */
+        function validateLogoUrl(url) {
+            if (!url || !url.startsWith('http://') && !url.startsWith('https://')) {
+                return Promise.resolve(false);
+            }
+            return new Promise((resolve) => {
+                const img = new Image();
+                const timeout = setTimeout(() => {
+                    img.onload = img.onerror = null;
+                    resolve(false);
+                }, 10000);
+                img.onload = () => {
+                    clearTimeout(timeout);
+                    resolve(true);
+                };
+                img.onerror = () => {
+                    clearTimeout(timeout);
+                    resolve(false);
+                };
+                img.src = url;
+            });
+        }
+
+        function setLogoValidationMessage(text, type) {
+            const el = document.getElementById('logo-validation-msg');
+            el.textContent = text;
+            el.classList.remove('hidden', 'text-gray-500', 'text-green-600', 'text-red-600');
+            if (type === 'checking') el.classList.add('text-gray-500');
+            else if (type === 'valid') el.classList.add('text-green-600');
+            else if (type === 'invalid') el.classList.add('text-red-600');
+        }
+
+        function validateLogoUrlOnInput() {
+            document.getElementById('logo-validation-msg').classList.add('hidden');
+        }
+
+        async function validateLogoUrlOnBlur() {
+            const url = document.getElementById('input-logo').value.trim();
+            const msgEl = document.getElementById('logo-validation-msg');
+            if (!url) {
+                msgEl.classList.add('hidden');
+                return;
+            }
+            setLogoValidationMessage('Checking…', 'checking');
+            const valid = await validateLogoUrl(url);
+            if (valid) {
+                setLogoValidationMessage('Valid image — URL is accessible.', 'valid');
+            } else {
+                setLogoValidationMessage('URL is not accessible or is not an image. Use a direct link to an image (e.g. .png, .jpg).', 'invalid');
+            }
+        }
+    </script>
+</body>
+</html>
